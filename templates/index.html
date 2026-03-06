@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Task Manager</h1>
+
+<div class="toolbar">
+  <a href="{{ url_for('create') }}" class="btn btn-primary">+ New Task</a>
+  <a href="{{ url_for('index') }}" class="btn btn-secondary {% if not status_filter %}active{% endif %}">All</a>
+  <a href="{{ url_for('index', status='pending') }}" class="btn btn-secondary">Pending</a>
+  <a href="{{ url_for('index', status='in_progress') }}" class="btn btn-secondary">In Progress</a>
+  <a href="{{ url_for('index', status='done') }}" class="btn btn-secondary">Done</a>
+</div>
+
+{% if tasks %}
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Title</th>
+      <th>Description</th>
+      <th>Status</th>
+      <th>Created</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for task in tasks %}
+    <tr>
+      <td>{{ task.id }}</td>
+      <td>{{ task.title }}</td>
+      <td>{{ task.description or '—' }}</td>
+      <td>
+        <span class="badge badge-{{ task.status }}">
+          {{ task.status.replace('_', ' ').title() }}
+        </span>
+      </td>
+      <td>{{ task.created_at[:16] }}</td>
+      <td>
+        <div class="actions">
+          <a href="{{ url_for('edit', task_id=task.id) }}" class="btn btn-secondary">Edit</a>
+          <form method="POST" action="{{ url_for('delete', task_id=task.id) }}"
+                onsubmit="return confirm('Delete this task?')">
+            <button type="submit" class="btn btn-danger">Delete</button>
+          </form>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p style="color:#6b7280">No tasks found. <a href="{{ url_for('create') }}">Create one.</a></p>
+{% endif %}
+{% endblock %}
